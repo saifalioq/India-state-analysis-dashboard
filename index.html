@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>India State Analysis Dashboard</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Leaflet Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/style.css?v=20261231_clean" />
+</head>
+
+<body>
+  <div class="app-layout">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <img src="assets/ashoka_emblem.jpg" alt="State Emblem of India" class="emblem-img" />
+          <h2>India</h2>
+          <span>Data for a Better Tomorrow</span>
+        </div>
+
+        <nav class="nav-menu">
+          <a href="#dashboard" class="nav-item active" data-view="dashboard"><i class="fa-solid fa-house"></i> <span>Dashboard</span></a>
+          <a href="#analytics" class="nav-item" data-view="analytics"><i class="fa-solid fa-chart-column"></i> <span>Analysis</span></a>
+          <a href="#comparison" class="nav-item" data-view="comparison"><i class="fa-solid fa-scale-balanced"></i> <span>Comparison</span></a>
+          <a href="#reports" class="nav-item" data-view="reports"><i class="fa-solid fa-file-lines"></i> <span>Reports</span></a>
+          <a href="#about" class="nav-item" data-view="about"><i class="fa-solid fa-circle-info"></i> <span>About</span></a>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <img src="assets/sidebar_monument.jpg" alt="" class="sidebar-monument" aria-hidden="true" />
+        <div class="sidebar-footer-content">
+          <svg class="tricolor-ribbon" viewBox="0 0 180 42" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M-8 38 C22 10, 56 4, 96 14 C122 20, 146 12, 168 4" stroke="#f97316" stroke-width="5.5" stroke-linecap="round" opacity="0.95"/>
+            <path d="M-8 44 C24 16, 58 10, 98 20 C124 26, 148 18, 170 10" stroke="#f8fafc" stroke-width="4.5" stroke-linecap="round" opacity="0.92"/>
+            <path d="M-8 50 C26 22, 60 16, 100 26 C126 32, 150 24, 172 16" stroke="#22c55e" stroke-width="5" stroke-linecap="round" opacity="0.92"/>
+          </svg>
+          <p><strong>Digital India</strong><br />Stronger India</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content" id="dashboard">
+      <!-- TOP HEADER -->
+      <header class="topbar">
+        <div class="topbar-title">
+          <h1>India State Analysis Dashboard</h1>
+          <p>Explore India's State Data with Interactive Map</p>
+        </div>
+        <div class="topbar-controls">
+          <div class="control-box" id="stateFilterBox">
+            <label for="stateFilter">Select State</label>
+            <div class="select-wrap">
+              <select id="stateFilter">
+                <option value="all">All States</option>
+              </select>
+              <i class="fa-solid fa-chevron-down select-arrow"></i>
+            </div>
+          </div>
+          <div class="updated-badge">
+            <i class="fa-regular fa-calendar"></i>
+            <div>
+              <span>Last Updated</span>
+              <strong id="lastUpdated">Dec 29, 2026</strong>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ==================== DASHBOARD VIEW ==================== -->
+      <div id="viewDashboard" class="view-section">
+      <!-- TOP 5 ALL-INDIA KPI CARDS -->
+      <section class="top-kpis">
+        <div class="top-kpi-card kpi-blue">
+          <div class="kpi-icon blue"><i class="fa-solid fa-users"></i></div>
+          <div class="kpi-meta">
+            <span class="kpi-label">Total Population</span>
+            <strong class="kpi-val" id="kpiTotalPop">142.4Cr</strong>
+            <span class="kpi-sub green-text" id="kpiPopGrowth">(+0.9% vs prev.)</span>
+          </div>
+        </div>
+        <div class="top-kpi-card kpi-cyan">
+          <div class="kpi-icon cyan"><i class="fa-solid fa-person"></i></div>
+          <div class="kpi-meta">
+            <span class="kpi-label">Male Population</span>
+            <strong class="kpi-val" id="kpiMalePop">73.2Cr</strong>
+            <span class="kpi-sub cyan-muted" id="kpiMalePct">(51.4%)</span>
+          </div>
+        </div>
+        <div class="top-kpi-card kpi-pink">
+          <div class="kpi-icon pink"><i class="fa-solid fa-person-dress"></i></div>
+          <div class="kpi-meta">
+            <span class="kpi-label">Female Population</span>
+            <strong class="kpi-val" id="kpiFemalePop">69.2Cr</strong>
+            <span class="kpi-sub pink-muted" id="kpiFemalePct">(48.6%)</span>
+          </div>
+        </div>
+        <div class="top-kpi-card kpi-green">
+          <div class="kpi-icon green"><i class="fa-solid fa-graduation-cap"></i></div>
+          <div class="kpi-meta">
+            <span class="kpi-label">Education Rate</span>
+            <strong class="kpi-val" id="kpiEdu">81.1%</strong>
+            <span class="kpi-sub green-text" id="kpiEduGrowth">(+1.4%)</span>
+          </div>
+        </div>
+        <div class="top-kpi-card kpi-amber">
+          <div class="kpi-icon amber"><i class="fa-solid fa-shield"><i class="fa-solid fa-asterisk inner-mark"></i></i></div>
+          <div class="kpi-meta">
+            <span class="kpi-label">Crime Rate</span>
+            <strong class="kpi-val" id="kpiCrime">418.9</strong>
+            <span class="kpi-sub amber-muted">(per 1L pop.)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- MIDDLE SECTION: MAP + DISTRICT DETAILS -->
+      <section class="middle-grid">
+        <!-- Interactive Map -->
+        <div class="panel map-panel">
+          <h3 class="map-title">India Map &ndash; Click on a State</h3>
+          <div id="map"></div>
+
+          <div class="map-legend">
+            <strong>Population</strong>
+            <div><span class="dot d5"></span> &gt; 10 Cr</div>
+            <div><span class="dot d4"></span> 5 Cr &ndash; 10 Cr</div>
+            <div><span class="dot d3"></span> 2 Cr &ndash; 5 Cr</div>
+            <div><span class="dot d2"></span> 50 L &ndash; 2 Cr</div>
+            <div><span class="dot d1"></span> &lt; 50 L</div>
+          </div>
+
+          <div class="map-controls">
+            <button type="button" id="btnZoomIn" title="Zoom In" aria-label="Zoom In"><i class="fa-solid fa-plus"></i></button>
+            <button type="button" id="btnZoomOut" title="Zoom Out" aria-label="Zoom Out"><i class="fa-solid fa-minus"></i></button>
+            <button type="button" id="btnResetMap" title="Reset View" aria-label="Reset View"><i class="fa-solid fa-crosshairs"></i></button>
+          </div>
+        </div>
+
+        <!-- Selected District Card -->
+        <div class="panel district-panel">
+          <div class="district-header">
+            <h3>
+              <i class="fa-solid fa-location-dot location-pin"></i>
+              <span id="distTitle">Uttar Pradesh &ndash; Lucknow</span>
+            </h3>
+            <button type="button" class="btn-details" id="btnDetails">View Details &rarr;</button>
+          </div>
+
+          <div class="district-hero">
+            <div class="landmark-box">
+              <img id="distImg" src="assets/states/IN-UP.jpg" alt="State Landmark" />
+              <span class="landmark-caption" id="distImgCaption">Bara Imambara, Lucknow</span>
+            </div>
+            <div class="hero-stats">
+              <div class="mini-stat">
+                <i class="fa-solid fa-users blue-text"></i>
+                <div>
+                  <span>Total Population</span>
+                  <strong id="valPop">24.28 Cr</strong>
+                  <small id="valPopFull">24,28,00,000</small>
+                </div>
+              </div>
+              <div class="mini-stat">
+                <i class="fa-solid fa-person cyan-text"></i>
+                <div>
+                  <span>Male</span>
+                  <strong id="valMale">12.65 Cr</strong>
+                  <small id="valMalePct">(52.1%)</small>
+                </div>
+              </div>
+              <div class="mini-stat">
+                <i class="fa-solid fa-person-dress pink-text"></i>
+                <div>
+                  <span>Female</span>
+                  <strong id="valFemale">11.63 Cr</strong>
+                  <small id="valFemalePct">(47.9%)</small>
+                </div>
+              </div>
+              <div class="mini-stat">
+                <i class="fa-solid fa-graduation-cap green-text"></i>
+                <div>
+                  <span>Education Rate</span>
+                  <strong id="valEdu">85.3%</strong>
+                </div>
+              </div>
+              <div class="mini-stat">
+                <i class="fa-solid fa-shield amber-text shield-wrap"><i class="fa-solid fa-asterisk inner-mark-sm"></i></i>
+                <div>
+                  <span>Crime Rate</span>
+                  <strong id="valCrimeRate">372.1</strong>
+                  <small>(per 1L pop.)</small>
+                </div>
+              </div>
+              <div class="mini-stat">
+                <i class="fa-solid fa-triangle-exclamation purple-text"></i>
+                <div>
+                  <span>Rape Rate</span>
+                  <strong id="valRapeRate">12.8</strong>
+                  <small>(per 1L pop.)</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h4 class="sub-heading">More State Information</h4>
+          <div class="more-info-groups">
+            <!-- Group 1 -->
+            <div class="info-group">
+              <div class="info-row">
+                <i class="fa-solid fa-skull red-text"></i>
+                <div>
+                  <span>Murder Rate</span>
+                  <strong id="valMurderRate">4.6</strong>
+                  <small>(per 1L pop.)</small>
+                </div>
+              </div>
+              <div class="info-row">
+                <i class="fa-solid fa-gavel orange-text"></i>
+                <div>
+                  <span>Total Crime</span>
+                  <strong id="valTotalCrime">18,742</strong>
+                </div>
+              </div>
+              <div class="info-row">
+                <i class="fa-solid fa-coins amber-text"></i>
+                <div>
+                  <span>Budget</span>
+                  <strong id="valBudget">&#8377; 2,350 Cr</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Group 2 -->
+            <div class="info-group">
+              <div class="info-row">
+                <i class="fa-solid fa-user blue-text"></i>
+                <div>
+                  <span>Current Chief Minister</span>
+                  <strong id="valCM">Yogi Adityanath</strong>
+                </div>
+              </div>
+              <div class="info-row">
+                <i class="fa-solid fa-map-location-dot amber-text"></i>
+                <div>
+                  <span>Total Districts</span>
+                  <strong id="valTotalDistricts">75</strong>
+                </div>
+              </div>
+              <div class="info-row">
+                <i class="fa-solid fa-house-chimney amber-text"></i>
+                <div>
+                  <span>Total Village</span>
+                  <strong id="valVillages">1,328</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Group 3 -->
+            <div class="info-group">
+              <div class="info-row">
+                <i class="fa-solid fa-tree green-text"></i>
+                <div>
+                  <span>Total Area</span>
+                  <strong id="valArea">2,40,928 km&sup2;</strong>
+                </div>
+              </div>
+              <div class="info-row">
+                <i class="fa-solid fa-barcode silver-text"></i>
+                <div>
+                  <span>State Code</span>
+                  <strong id="valCode">IN-UP</strong>
+                </div>
+              </div>
+              <div class="info-row">
+                <i class="fa-solid fa-trophy amber-text"></i>
+                <div>
+                  <span>State Rank</span>
+                  <strong id="valStateRank">31</strong>
+                  <small id="valSediScore">SEDI 2025-26: 0.417</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BOTTOM SECTION: 3 CHARTS -->
+      <section class="bottom-grid" id="analytics">
+        <div class="panel chart-panel">
+          <h3><i class="fa-solid fa-chart-simple blue-text"></i> Population Trend (Last 5 Years)</h3>
+          <div class="chart-box">
+            <canvas id="popTrendChart"></canvas>
+          </div>
+        </div>
+
+        <div class="panel chart-panel">
+          <h3><i class="fa-solid fa-chart-pie purple-text"></i> Gender Ratio</h3>
+          <div class="gender-wrap">
+            <div class="g-label">
+              <strong id="gMalePct" class="cyan-text">49.9%</strong>
+              <span>Male</span>
+            </div>
+            <div class="donut-box">
+              <canvas id="genderChart"></canvas>
+              <div class="donut-center-icon" aria-hidden="true">
+                <i class="fa-solid fa-person"></i>
+                <i class="fa-solid fa-person-dress"></i>
+              </div>
+            </div>
+            <div class="g-label">
+              <strong id="gFemalePct" class="pink-text">50.1%</strong>
+              <span>Female</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel chart-panel">
+          <h3><i class="fa-solid fa-shield-halved blue-text"></i> Crime Statistics</h3>
+          <div class="crime-legend">
+            <span><i class="c-dot blue-bg"></i> Crime Rate</span>
+            <span><i class="c-dot pink-bg"></i> Rape Rate</span>
+            <span><i class="c-dot amber-bg"></i> Murder Rate</span>
+          </div>
+          <div class="chart-box crime-chart-box">
+            <canvas id="crimeChart"></canvas>
+          </div>
+          <p class="crime-caption">Per 1 Lakh Population</p>
+        </div>
+      </section>
+      </div><!-- /#viewDashboard -->
+
+      <!-- ==================== ANALYTICS PANEL VIEW ==================== -->
+      <div id="viewAnalytics" class="view-section" hidden>
+        <!-- Top 4 Analytics Highlights -->
+        <section class="analytics-kpis">
+          <div class="top-kpi-card kpi-amber">
+            <div class="kpi-icon amber"><i class="fa-solid fa-trophy"></i></div>
+            <div class="kpi-meta">
+              <span class="kpi-label">#1 SEDI 2025-26</span>
+              <strong class="kpi-val" id="anTopSediName">Chandigarh</strong>
+              <span class="kpi-sub amber-muted" id="anTopSediVal">Score: 0.826</span>
+            </div>
+          </div>
+          <div class="top-kpi-card kpi-green">
+            <div class="kpi-icon green"><i class="fa-solid fa-graduation-cap"></i></div>
+            <div class="kpi-meta">
+              <span class="kpi-label">Highest Literacy</span>
+              <strong class="kpi-val" id="anTopLitName">Mizoram</strong>
+              <span class="kpi-sub green-text" id="anTopLitVal">98.2% (PLFS)</span>
+            </div>
+          </div>
+          <div class="top-kpi-card kpi-blue">
+            <div class="kpi-icon blue"><i class="fa-solid fa-coins"></i></div>
+            <div class="kpi-meta">
+              <span class="kpi-label">Largest Budget</span>
+              <strong class="kpi-val" id="anTopBudgetName">Maharashtra</strong>
+              <span class="kpi-sub cyan-muted" id="anTopBudgetVal">&#8377; 7,57,576 Cr</span>
+            </div>
+          </div>
+          <div class="top-kpi-card kpi-cyan">
+            <div class="kpi-icon cyan"><i class="fa-solid fa-chart-simple"></i></div>
+            <div class="kpi-meta">
+              <span class="kpi-label">Avg SEDI Score</span>
+              <strong class="kpi-val" id="anAvgSedi">0.568</strong>
+              <span class="kpi-sub cyan-muted" id="anStateCount">Across 36 States/UTs</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Controls Bar -->
+        <section class="panel analytics-toolbar">
+          <div class="toolbar-group">
+            <label for="anRegionFilter">Region</label>
+            <select id="anRegionFilter">
+              <option value="all">All Regions</option>
+              <option value="North">North</option>
+              <option value="South">South</option>
+              <option value="East">East</option>
+              <option value="West">West</option>
+              <option value="Central">Central</option>
+              <option value="Northeast">Northeast</option>
+            </select>
+          </div>
+          <div class="toolbar-group">
+            <label for="anMetricSelect">Chart Metric</label>
+            <select id="anMetricSelect">
+              <option value="sedi_score">SEDI 2025-26 Score</option>
+              <option value="literacy_rate">Literacy Rate (%)</option>
+              <option value="total_population">Population (Crores)</option>
+              <option value="crime_rate_per_1L">Crime Rate (per 1L)</option>
+              <option value="budget_crores">Budget (&#8377; Cr)</option>
+              <option value="gdp_per_capita_inr">GDP Per Capita (&#8377;)</option>
+              <option value="total_area_sqkm">Total Area (km&sup2;)</option>
+              <option value="total_districts">Total Districts</option>
+            </select>
+          </div>
+          <div class="toolbar-group toolbar-search">
+            <label for="anSearchInput">Search States</label>
+            <div class="search-wrap">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="anSearchInput" placeholder="State, capital, or CM..." />
+            </div>
+          </div>
+          <button type="button" class="btn-details btn-export" id="anExportCsv">
+            <i class="fa-solid fa-download"></i> Export CSV
+          </button>
+        </section>
+
+        <!-- 2 Side-by-Side Analytics Charts -->
+        <section class="analytics-charts">
+          <div class="panel chart-panel analytics-chart-card">
+            <h3><i class="fa-solid fa-ranking-star amber-text"></i> <span id="anTopChartTitle">Top 10 States &ndash; SEDI 2025-26 Score</span></h3>
+            <div class="an-chart-box">
+              <canvas id="anTopStatesChart"></canvas>
+            </div>
+          </div>
+          <div class="panel chart-panel analytics-chart-card">
+            <h3><i class="fa-solid fa-layer-group cyan-text"></i> <span id="anRegionChartTitle">Regional Average &ndash; SEDI 2025-26 Score</span></h3>
+            <div class="an-chart-box">
+              <canvas id="anRegionChart"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- Full 36-State SEDI Rankings Table -->
+        <section class="panel analytics-table-panel">
+          <div class="table-head-bar">
+            <h3><i class="fa-solid fa-table-list blue-text"></i> Composite SEDI 2025-26 Rankings <span class="table-count" id="anTableCount">(36)</span></h3>
+            <span class="table-hint">Click column header to sort &bull; Click any row to open on Map</span>
+          </div>
+          <div class="table-scroll">
+            <table class="analytics-table" id="anTable">
+              <thead>
+                <tr>
+                  <th data-sort="state_rank" class="sortable active-sort">Rank <i class="fa-solid fa-sort-up"></i></th>
+                  <th data-sort="state_name" class="sortable">State / UT <i class="fa-solid fa-sort"></i></th>
+                  <th data-sort="region" class="sortable">Region <i class="fa-solid fa-sort"></i></th>
+                  <th data-sort="sedi_score" class="sortable">SEDI 2025-26 <i class="fa-solid fa-sort"></i></th>
+                  <th data-sort="literacy_rate" class="sortable">Literacy <i class="fa-solid fa-sort"></i></th>
+                  <th data-sort="total_population" class="sortable">Population <i class="fa-solid fa-sort"></i></th>
+                  <th data-sort="crime_rate_per_1L" class="sortable">Crime / 1L <i class="fa-solid fa-sort"></i></th>
+                  <th data-sort="budget_crores" class="sortable">Budget <i class="fa-solid fa-sort"></i></th>
+                  <th data-sort="total_districts" class="sortable">Districts <i class="fa-solid fa-sort"></i></th>
+                </tr>
+              </thead>
+              <tbody id="anTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div><!-- /#viewAnalytics -->
+
+      <!-- ==================== COMPARISON PANEL VIEW ==================== -->
+      <div id="viewComparison" class="view-section" hidden>
+        <!-- Selector Bar -->
+        <section class="panel compare-toolbar">
+          <div class="compare-select-group accent-a">
+            <label for="cmpStateA"><span class="cmp-dot dot-a"></span> State A</label>
+            <select id="cmpStateA"></select>
+          </div>
+          <button type="button" class="btn-swap" id="btnCmpSwap" title="Swap States" aria-label="Swap States">
+            <i class="fa-solid fa-right-left"></i>
+          </button>
+          <div class="compare-select-group accent-b">
+            <label for="cmpStateB"><span class="cmp-dot dot-b"></span> State B</label>
+            <select id="cmpStateB"></select>
+          </div>
+        </section>
+
+        <!-- Side-by-Side Profile Cards -->
+        <section class="compare-cards">
+          <div class="panel cmp-card cmp-card-a">
+            <div class="cmp-photo-wrap">
+              <img id="cmpImgA" src="assets/states/IN-UP.jpg" alt="State A Landmark" />
+              <span class="cmp-rank-badge" id="cmpRankBadgeA">Rank 31</span>
+            </div>
+            <div class="cmp-card-info">
+              <span class="cmp-tag tag-a" id="cmpCodeA">IN-UP</span>
+              <h3 id="cmpNameA">Uttar Pradesh</h3>
+              <p id="cmpMetaA">Lucknow &bull; Yogi Adityanath</p>
+              <div class="cmp-mini-row">
+                <div><span>SEDI 2025-26</span><strong id="cmpSediA">0.417</strong></div>
+                <div><span>Literacy</span><strong id="cmpLitA">78.2%</strong></div>
+                <div><span>Districts</span><strong id="cmpDistA">75</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel cmp-card cmp-card-b">
+            <div class="cmp-photo-wrap">
+              <img id="cmpImgB" src="assets/states/IN-MH.jpg" alt="State B Landmark" />
+              <span class="cmp-rank-badge" id="cmpRankBadgeB">Rank 12</span>
+            </div>
+            <div class="cmp-card-info">
+              <span class="cmp-tag tag-b" id="cmpCodeB">IN-MH</span>
+              <h3 id="cmpNameB">Maharashtra</h3>
+              <p id="cmpMetaB">Mumbai &bull; Devendra Fadnavis</p>
+              <div class="cmp-mini-row">
+                <div><span>SEDI 2025-26</span><strong id="cmpSediB">0.645</strong></div>
+                <div><span>Literacy</span><strong id="cmpLitB">87.3%</strong></div>
+                <div><span>Districts</span><strong id="cmpDistB">36</strong></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dual Comparison Charts -->
+        <section class="analytics-charts">
+          <div class="panel chart-panel analytics-chart-card">
+            <h3><i class="fa-solid fa-chart-column blue-text"></i> Performance Comparison (0&ndash;100 Scale)</h3>
+            <div class="an-chart-box">
+              <canvas id="cmpIndexChart"></canvas>
+            </div>
+          </div>
+          <div class="panel chart-panel analytics-chart-card">
+            <h3><i class="fa-solid fa-chart-line pink-text"></i> Population Trend (2022&ndash;2026)</h3>
+            <div class="an-chart-box">
+              <canvas id="cmpTrendChart"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- Head-to-Head Metrics Table -->
+        <section class="panel analytics-table-panel">
+          <div class="table-head-bar">
+            <h3><i class="fa-solid fa-scale-balanced cyan-text"></i> Head-to-Head Metrics</h3>
+            <span class="table-hint">Green highlight indicates the better / higher-performing value</span>
+          </div>
+          <div class="table-scroll">
+            <table class="analytics-table cmp-table">
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th id="cmpThA" class="th-a">Uttar Pradesh</th>
+                  <th id="cmpThB" class="th-b">Maharashtra</th>
+                  <th>Difference</th>
+                </tr>
+              </thead>
+              <tbody id="cmpTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div><!-- /#viewComparison -->
+
+      <!-- ==================== REPORTS PANEL VIEW ==================== -->
+      <div id="viewReports" class="view-section" hidden>
+        <!-- Quick Download Cards -->
+        <section class="reports-quick-grid">
+          <div class="panel rpt-card">
+            <div class="rpt-icon blue"><i class="fa-solid fa-database"></i></div>
+            <div class="rpt-info">
+              <h4>Master States Report</h4>
+              <p>All 36 States/UTs &bull; Full metrics</p>
+              <button type="button" class="btn-rpt" data-quick-report="master"><i class="fa-solid fa-download"></i> CSV</button>
+            </div>
+          </div>
+          <div class="panel rpt-card">
+            <div class="rpt-icon amber"><i class="fa-solid fa-trophy"></i></div>
+            <div class="rpt-info">
+              <h4>SEDI 2025-26 Rankings</h4>
+              <p>Education rank, SEDI &amp; literacy</p>
+              <button type="button" class="btn-rpt" data-quick-report="education"><i class="fa-solid fa-download"></i> CSV</button>
+            </div>
+          </div>
+          <div class="panel rpt-card">
+            <div class="rpt-icon pink"><i class="fa-solid fa-shield-halved"></i></div>
+            <div class="rpt-info">
+              <h4>Crime Statistics (NCRB)</h4>
+              <p>Crime, rape &amp; murder rates</p>
+              <button type="button" class="btn-rpt" data-quick-report="crime"><i class="fa-solid fa-download"></i> CSV</button>
+            </div>
+          </div>
+          <div class="panel rpt-card">
+            <div class="rpt-icon green"><i class="fa-solid fa-coins"></i></div>
+            <div class="rpt-info">
+              <h4>Budget &amp; Economy</h4>
+              <p>FY 25-26 budget, GDP &amp; HDI</p>
+              <button type="button" class="btn-rpt" data-quick-report="economy"><i class="fa-solid fa-download"></i> CSV</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Custom Report Builder Toolbar -->
+        <section class="panel analytics-toolbar rpt-toolbar">
+          <div class="toolbar-group">
+            <label for="rptScope">Report Scope</label>
+            <select id="rptScope">
+              <option value="all">All India (36 States/UTs)</option>
+            </select>
+          </div>
+          <div class="toolbar-group">
+            <label for="rptType">Report Type</label>
+            <select id="rptType">
+              <option value="master">Executive Summary (All Metrics)</option>
+              <option value="education">Education &amp; SEDI 2025-26</option>
+              <option value="crime">Crime &amp; Safety (NCRB)</option>
+              <option value="economy">Budget &amp; Economy (FY 25-26)</option>
+              <option value="demographics">Demographics &amp; Geography</option>
+            </select>
+          </div>
+          <div class="rpt-actions">
+            <button type="button" class="btn-details btn-export" id="btnRptCsv"><i class="fa-solid fa-file-csv"></i> CSV</button>
+            <button type="button" class="btn-details btn-export btn-json" id="btnRptJson"><i class="fa-solid fa-file-code"></i> JSON</button>
+            <button type="button" class="btn-details btn-export btn-print" id="btnRptPrint"><i class="fa-solid fa-print"></i> Print / PDF</button>
+          </div>
+        </section>
+
+        <!-- Live Report Preview Sheet -->
+        <section class="panel rpt-preview" id="rptPreviewCard">
+          <div class="rpt-preview-head">
+            <div>
+              <h3 id="rptPreviewTitle"><i class="fa-solid fa-file-lines blue-text"></i> India State Analysis &ndash; Executive Summary Report</h3>
+              <p id="rptPreviewMeta">Scope: All India (36 States/UTs) &bull; Source: MySQL (india_state_analytics)</p>
+            </div>
+            <span class="rpt-badge" id="rptPreviewDate">Dec 31, 2026</span>
+          </div>
+
+          <div class="rpt-summary-strip" id="rptSummaryStrip"></div>
+
+          <div class="table-scroll rpt-table-wrap">
+            <table class="analytics-table" id="rptPreviewTable">
+              <thead id="rptPreviewHead"></thead>
+              <tbody id="rptPreviewBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div><!-- /#viewReports -->
+
+      <!-- ==================== ABOUT PANEL VIEW ==================== -->
+      <div id="viewAbout" class="view-section" hidden>
+        <!-- Hero Card -->
+        <section class="panel about-hero">
+          <img src="assets/ashoka_emblem.jpg" alt="State Emblem of India" class="about-emblem" />
+          <div class="about-hero-text">
+            <span class="about-kicker">Digital India &bull; Open Data Dashboard</span>
+            <h2>India State Analysis Dashboard</h2>
+            <p>
+              An interactive full-stack geospatial &amp; statistical dashboard exploring demographics,
+              Composite SEDI 2025&ndash;26 education rankings, NCRB crime metrics, FY 2025&ndash;26 state budgets,
+              and 5-year population trends across all 36 Indian States and Union Territories.
+            </p>
+            <div class="about-chips">
+              <span><i class="fa-solid fa-map-location-dot"></i> 36 States &amp; UTs</span>
+              <span><i class="fa-solid fa-images"></i> 36 Landmark Photos</span>
+              <span><i class="fa-solid fa-chart-line"></i> 2022&ndash;2026 Trends</span>
+              <span><i class="fa-solid fa-database"></i> Live MySQL</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Live System Metrics -->
+        <section class="about-metrics-grid">
+          <div class="panel rpt-card">
+            <div class="rpt-icon blue"><i class="fa-solid fa-flag"></i></div>
+            <div class="rpt-info">
+              <h4>States &amp; UTs Loaded</h4>
+              <strong class="about-stat-val" id="aboutStatesCount">36</strong>
+              <p>Synced with GeoJSON map</p>
+            </div>
+          </div>
+          <div class="panel rpt-card">
+            <div class="rpt-icon amber"><i class="fa-solid fa-city"></i></div>
+            <div class="rpt-info">
+              <h4>Total Districts</h4>
+              <strong class="about-stat-val" id="aboutDistrictsCount">777</strong>
+              <p>Official state counts</p>
+            </div>
+          </div>
+          <div class="panel rpt-card">
+            <div class="rpt-icon green"><i class="fa-solid fa-users"></i></div>
+            <div class="rpt-info">
+              <h4>India Population (2026)</h4>
+              <strong class="about-stat-val" id="aboutTotalPop">142.4 Cr</strong>
+              <p>MoHFW projected total</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Website Summary -->
+        <section class="panel about-summary-card">
+          <h3><i class="fa-solid fa-globe blue-text"></i> About This Website</h3>
+          <p>
+            <strong>India State Analysis Dashboard</strong> is a unified platform designed to help citizens,
+            students, researchers, and analysts explore key facts about all 36 Indian States and Union Territories
+            in one clear view. Through an interactive map of India, users can click any state to immediately view
+            its real population figures, gender ratio, literacy rate, Composite SEDI 2025&ndash;26 education ranking,
+            crime statistics, annual budget, current Chief Minister, total districts, area, and iconic landmark.
+          </p>
+          <p>
+            Beyond the main dashboard, the website provides a dedicated <strong>Analysis</strong> view to sort,
+            filter, and visualize top-performing states and regional averages, a <strong>Comparison</strong> tool
+            for side-by-side head-to-head state evaluation with 5-year population trends, and a <strong>Reports</strong>
+            builder to preview, print, or export clean datasets as CSV or JSON&mdash;making India&rsquo;s state-level
+            data simple, fast, and accessible to everyone.
+          </p>
+        </section>
+
+        <!-- Disclaimer Note -->
+        <section class="panel about-note">
+          <i class="fa-solid fa-circle-info amber-text"></i>
+          <p>
+            <strong>Data Transparency Note:</strong> National &amp; state headline figures (population projections,
+            SEDI 2025&ndash;26 rankings, PLFS literacy, FY 2025&ndash;26 budgets, Census villages, 2026 Chief Ministers,
+            official area &amp; district counts) are compiled from published public sources. Certain sub-metrics
+            (state-level rape/murder rates, GDP/HDI/healthcare indices, 5-year historical trend backcasts, and
+            individual district rows) are illustrative derived estimates for analytical visualization.
+          </p>
+        </section>
+
+        <!-- FOOTER (About tab only) -->
+        <footer class="site-footer">
+          <p class="footer-copy">
+            <i class="fa-regular fa-copyright"></i>
+            <span>2026 <strong>Saif Syed</strong>. All Rights Reserved.</span>
+          </p>
+          <div class="footer-links">
+            <a href="https://www.linkedin.com/in/saif-syed-35239a406/" target="_blank" rel="noopener noreferrer" class="footer-social linkedin" aria-label="LinkedIn">
+              <i class="fa-brands fa-linkedin"></i> <span>LinkedIn</span>
+            </a>
+            <a href="https://github.com/saifalioq" target="_blank" rel="noopener noreferrer" class="footer-social github" aria-label="GitHub">
+              <i class="fa-brands fa-github"></i> <span>GitHub</span>
+            </a>
+          </div>
+        </footer>
+      </div><!-- /#viewAbout -->
+    </main>
+  </div>
+
+  <!-- State Details Modal -->
+  <div class="modal-backdrop" id="detailsModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h3 id="modalTitle">State Profile</h3>
+        <button type="button" class="modal-close" id="btnCloseModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="js/app.js?v=20261231_ghpages"></script>
+</body>
+
+</html>
